@@ -1,0 +1,77 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  NURSE
+  ADMIN
+}
+
+enum DoseSlot {
+  MORNING
+  AFTERNOON
+  EVENING
+}
+
+model User {
+  id           Int          @id @default(autoincrement())
+  email        String       @unique
+  name         String
+  passwordHash String
+  role         Role         @default(NURSE)
+  createdAt    DateTime     @default(now())
+  patients     Patient[]    @relation("NurseAssignments")
+  doseRecords  DoseRecord[]
+}
+
+model Patient {
+  id            Int            @id @default(autoincrement())
+  name          String
+  recordNumber  String         @unique
+  ward          String
+  bed           String
+  createdAt     DateTime       @default(now())
+  nurses        User[]         @relation("NurseAssignments")
+  prescriptions Prescription[]
+
+  @@index([ward])
+}
+
+model Prescription {
+  id             Int          @id @default(autoincrement())
+  patientId      Int
+  patient        Patient      @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  medicationName String
+  dosage         String // example: 500 mg
+  instructions   String?
+  slots          DoseSlot[]
+  startDate      String // format 2026-12-01
+  endDate        String? // format 2026-12-14, empty means ongoing
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  doseRecords    DoseRecord[]
+
+  @@index([patientId])
+}
+
+model DoseRecord {
+  id             Int          @id @default(autoincrement())
+  prescriptionId Int
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  date           String // format 2026-12-02
+  slot           DoseSlot
+  note           String?
+  recordedById   Int
+  recordedBy     User         @relation(fields: [recordedById], references: [id])
+  recordedAt     DateTime     @default(now())
+
+  // The database itself blocks a second record for the same dose.
+  @@unique([prescriptionId, date, slot])
+  @@index([date])
+}
