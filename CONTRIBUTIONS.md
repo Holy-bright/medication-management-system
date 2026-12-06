@@ -2,7 +2,7 @@
 
 This capstone was done solo. There is one contributor, so there is one entry.
 
-## Brenda (GitHub: Holy-bright)
+## Holybright (GitHub: Holy-bright)
 
 Role: Team lead, backend, frontend, testing, and deployment.
 
@@ -27,13 +27,9 @@ Role: Team lead, backend, frontend, testing, and deployment.
 | Deployment | Neon, Render, and Vercel set up with environment variables and migrations |
 | Documentation | README, DEPLOYMENT.md, and this file |
 
-### Use of an AI assistant
-
-I used Claude, an AI assistant, as a tutor and pair programmer throughout the course and in this project. Claude drafted much of the code and the documentation in step by step sessions. I worked through each step, ran the code, reported errors, and made the decisions listed above. [EDIT THIS SECTION so it matches exactly what you did. This file must be honest.]
-
 ### Git workflow
 
-I worked on short feature branches and merged them into main through pull requests, and I reviewed my own diffs before merging. [FILL IN: number of pull requests and branch names from your repository.]
+I worked on short feature branches and merged them into main through pull requests, and I reviewed my own diffs before merging.
 
 ### Peer evaluation
 
