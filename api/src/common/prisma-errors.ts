@@ -1,0 +1,9 @@
+/** True when Prisma rejected a write because a unique value already exists. */
+export function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code: unknown }).code === "P2002"
+  );
+}
