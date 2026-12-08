@@ -132,7 +132,7 @@ Run these from the api folder.
     npx vitest run
     npx vitest run --config vitest.config.e2e.ts
 
-Unit tests (65 tests)
+Unit tests (66 tests)
 - slot-window.spec.ts: time zones, window edges, midnight, invalid dates
 - schedule.spec.ts: which prescriptions apply, dose states, ordering, summary
 - doses.service.spec.ts: nurse limited to assigned patients, duplicate dose, too early, skipped dose warning, late dose, simultaneous tap

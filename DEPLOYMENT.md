@@ -69,7 +69,7 @@ The Prisma Client is generated code and is not stored in git. The build command 
 
 ## Issues and fixes
 
-Problems met during the course project and how they were solved:
+Problems met while building and deploying MedTrack and how they were solved:
 
 | Problem | Cause | Fix |
 |---|---|---|
@@ -78,3 +78,11 @@ Problems met during the course project and how they were solved:
 | TS2835 errors about relative imports | The project uses ES modules | Every relative import ends in .js |
 | Generated files appeared in git | The generated client and dist were not ignored | .gitignore lists them and they were removed from the index |
 | Port 3000 already in use | An old API process was still running | Found it with ss -ltnp and stopped it |
+| Cannot find module patients.module.js when compiling | The new files were not unzipped into the repo | Unzipped the files and compiled again |
+| Cannot reach the server on localhost | The API was not running | Started it with npm run start:dev from the api folder |
+| Render build failed with Cannot resolve environment variable DATABASE_URL | The variables were not saved before the first build and prisma.config.ts needs DATABASE_URL | Added DATABASE_URL in the Render Environment tab and deployed again |
+| Render stopped with JWT_SECRET is missing | The auth module refuses to start without a secret and the variable was not set | Made a secret with openssl rand -hex 32 and added JWT_SECRET on Render |
+| migrate deploy failed with P1001 on a start | The free Neon database was asleep and the connection timed out | Woke the Neon project and deployed again, and the retry connected |
+| Login on the live site said Cannot reach the server | FRONTEND_URL on Render ended with /login, so the CORS header did not match the browser origin | Set FRONTEND_URL to the bare Vercel address with no path and no trailing slash |
+| Login returned 200 but the site said Could not sign in | My computer clock was about 8 hours ahead, so the client treated a one hour token as expired | Set the right time zone and time, and installed chrony to keep the clock correct |
+| The seeded admin had a weak password | The first seed used a placeholder password | Reseeded Neon with a strong ADMIN_PASSWORD and reset the Neon database password |
