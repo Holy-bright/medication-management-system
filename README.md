@@ -2,8 +2,8 @@
 
 A web app that helps nursing staff give the right medicine to the right patient at the right time. Nurses see which doses are due, record each dose once, and get warned when a dose is skipped or already given. A charge nurse sees a live board of missed doses.
 
-Live app: [FILL IN: your Vercel URL]
-Live API: [FILL IN: your Render URL]
+Live app: https://medication-management-system-henna.vercel.app
+Live API: https://medication-management-system-okrj.onrender.com
 
 Demo logins:
 - Nurse: nurse1@hospital.test with password nurse12345
