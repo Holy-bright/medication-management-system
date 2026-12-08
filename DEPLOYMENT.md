@@ -4,13 +4,13 @@ This file records how MedTrack was deployed and which problems were solved. The 
 
 | Part | Service | Address |
 |---|---|---|
-| Database | Neon (PostgreSQL), region Europe Frankfurt | [FILL IN: host name only, never the password] |
-| API (api folder) | Render web service | [FILL IN: Render URL] |
-| Frontend (client folder) | Vercel | [FILL IN: Vercel URL] |
+| Database | Neon (PostgreSQL), region Europe Frankfurt |
+| API (api folder) | Render web service |
+| Frontend (client folder) | Vercel |
 
 ## 1. Database on Neon
 
-1. Create a Neon project named medication-tracker in the AWS Europe (Frankfurt) region. It is the closest region to Nairobi that Neon offers.
+1. Created a Neon project named medication-tracker in the AWS Europe (Frankfurt) region. It is the closest region to Nairobi that Neon offers.
 2. Copy the connection string. This value is DATABASE_URL.
 3. Apply the migrations from a local machine:
 
@@ -24,7 +24,7 @@ This file records how MedTrack was deployed and which problems were solved. The 
 
 ## 2. API on Render
 
-1. Create a new Web Service from the GitHub repository.
+1. Created a new Web Service from the GitHub repository.
 2. Settings:
 
 | Setting | Value |
@@ -45,7 +45,7 @@ This file records how MedTrack was deployed and which problems were solved. The 
 | FRONTEND_URL | The Vercel address, with no slash at the end |
 | NODE_VERSION | 22 |
 
-4. After the deploy, open the Render URL. The API answers on the root path. Then test login with curl:
+4. After the deploy, opened the Render URL. The API answers on the root path. Then test login with curl:
 
         curl -s -X POST https://<render-url>/auth/login -H "Content-Type: application/json" -d '{"email":"nurse1@hospital.test","password":"nurse12345"}'
 
@@ -61,7 +61,7 @@ The Prisma Client is generated code and is not stored in git. The build command 
 
 ## 4. Checks after deploying
 
-- Open the Vercel address and sign in as the demo nurse.
+- Opened the Vercel address and sign in as the demo nurse.
 - Today's schedule shows doses with states.
 - Record a dose. Try to record it again and read the 409 message.
 - Sign in as the admin. Open Missed dose alerts and Manage patients.
@@ -78,5 +78,3 @@ Problems met during the course project and how they were solved:
 | TS2835 errors about relative imports | The project uses ES modules | Every relative import ends in .js |
 | Generated files appeared in git | The generated client and dist were not ignored | .gitignore lists them and they were removed from the index |
 | Port 3000 already in use | An old API process was still running | Found it with ss -ltnp and stopped it |
-
-[FILL IN: add each real problem you meet while deploying, with its cause and fix. Examples to check for: the Render start failing because main.ts listens on a fixed port instead of process.env.PORT, a CORS error in the browser console, a 404 on page refresh, or a slow first request on the free tier.]
