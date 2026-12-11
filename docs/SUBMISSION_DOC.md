@@ -1,7 +1,5 @@
 # Google Doc outline for the submission
 
-The submit box takes one link. Make a Google Doc with these sections, set sharing to anyone with the link can view, and paste that link.
-
 1. Title: MedTrack, Medication Management System. Name and date.
 2. Sustainable Development Goal: SDG 3, Good Health and Well-being, with three sentences on how the project supports it. Use the README section.
 3. Links table
