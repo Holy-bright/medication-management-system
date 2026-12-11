@@ -1,30 +1,35 @@
 # Deployment
 
-This file records how MedTrack was deployed and which problems were solved. The database, API, and frontend are hosted separately.
+This file records how MedTrack was deployed and which problems were solved. The database, API, and frontend are hosted separately. Secret values are hidden as `****`.
 
 | Part | Service | Address |
 |---|---|---|
-| Database | Neon (PostgreSQL), region Europe Frankfurt |
-| API (api folder) | Render web service |
-| Frontend (client folder) | Vercel |
+| Database | Neon (PostgreSQL), region Europe Frankfurt | ep-royal-fire-bg99rlj0.c-9.eu-central-1.aws.neon.tech |
+| API (api folder) | Render web service | https://medication-management-system-okrj.onrender.com |
+| Frontend (client folder) | Vercel | https://medication-management-system-henna.vercel.app |
 
 ## 1. Database on Neon
 
-1. Created a Neon project named medication-tracker in the AWS Europe (Frankfurt) region. It is the closest region to Nairobi that Neon offers.
-2. Copy the connection string. This value is DATABASE_URL.
-3. Apply the migrations from a local machine:
+1. Created a Neon project in the AWS Europe (Frankfurt) region. It is the closest region to Nairobi that Neon offers.
+2. Copied the direct connection string with connection pooling turned off, so the host has no -pooler in it. This value is DATABASE_URL. It has this shape:
+
+        postgresql://neondb_owner:****@ep-royal-fire-bg99rlj0.c-9.eu-central-1.aws.neon.tech/neondb?sslmode=require
+
+3. Applied the migrations from a local machine:
 
         cd api
-        DATABASE_URL="<connection string>" npx prisma migrate deploy
+        DATABASE_URL="postgresql://neondb_owner:****@ep-royal-fire-bg99rlj0.c-9.eu-central-1.aws.neon.tech/neondb?sslmode=require" npx prisma migrate deploy
 
    migrate deploy only applies migrations that already exist. It never resets data. migrate dev is for local work only and must not be run against production.
-4. Add the demo data once:
+4. Added the demo data once:
 
-        DATABASE_URL="<connection string>" ADMIN_PASSWORD="<strong password>" npx tsx prisma/seed.ts
+        DATABASE_URL="<connection string>" ADMIN_PASSWORD="****" npx tsx prisma/seed.ts
+
+   The seed creates one admin, two nurses, and six patients with prescriptions. The admin password is a strong value that is not stored in the repository.
 
 ## 2. API on Render
 
-1. Created a new Web Service from the GitHub repository.
+1. Created a new Web Service from the GitHub repository. The service name is medication-management-system and it uses the Free instance type.
 2. Settings:
 
 | Setting | Value |
@@ -32,40 +37,45 @@ This file records how MedTrack was deployed and which problems were solved. The 
 | Root Directory | api |
 | Runtime | Node |
 | Region | Frankfurt |
-| Build Command | npm install && npx prisma generate && npm run build |
+| Branch | main |
+| Build Command | npm install --include=dev && npx prisma generate && npm run build |
 | Start Command | npx prisma migrate deploy && node dist/main.js |
+
+The --include=dev part matters. Render sets NODE_ENV to production, which makes npm skip the dev tools that nest build and Prisma need.
 
 3. Environment variables:
 
 | Name | Value |
 |---|---|
-| DATABASE_URL | The Neon connection string |
-| JWT_SECRET | A long random value, different from the one used locally |
-| ADMIN_PASSWORD | A strong password |
-| FRONTEND_URL | The Vercel address, with no slash at the end |
-| NODE_VERSION | 22 |
+| DATABASE_URL | `postgresql://neondb_owner:****@ep-royal-fire-bg99rlj0.c-9.eu-central-1.aws.neon.tech/neondb?sslmode=require` |
+| JWT_SECRET | `****` (made with openssl rand -hex 32 and different from the one used locally) |
+| FRONTEND_URL | https://medication-management-system-henna.vercel.app (no slash and no path at the end) |
 
-4. After the deploy, opened the Render URL. The API answers on the root path. Then test login with curl:
+ADMIN_PASSWORD is not set on Render. Only the seed script reads it, and it runs from a local machine. Render uses its default Node version, which is 24. The app builds and runs on it.
 
-        curl -s -X POST https://<render-url>/auth/login -H "Content-Type: application/json" -d '{"email":"nurse1@hospital.test","password":"nurse12345"}'
+4. After the deploy, opened the Render URL. The API answers on the root path. Then tested login with curl:
+
+        curl -s -X POST https://medication-management-system-okrj.onrender.com/auth/login -H "Content-Type: application/json" -d '{"email":"nurse1@hospital.test","password":"nurse12345"}'
+
+The answer contains an accessToken. The Free plan sleeps when idle, so the first request after a pause can take up to a minute.
 
 The Prisma Client is generated code and is not stored in git. The build command must run prisma generate before the build, or the app crashes on start.
 
 ## 3. Frontend on Vercel
 
-1. Import the GitHub repository and set Root Directory to client.
+1. Imported the GitHub repository and set Root Directory to client.
 2. Framework preset: Vite. Build Command: npm run build. Output Directory: dist.
-3. Environment variable VITE_API_URL with the Render URL, no slash at the end.
+3. Environment variable VITE_API_URL with the value https://medication-management-system-okrj.onrender.com (no slash at the end). Vite reads it at build time, so a change needs a new deploy.
 4. client/vercel.json rewrites every path to index.html, so a refresh on a page such as /patients/3 does not give a 404.
-5. After the first deploy, copy the Vercel address into FRONTEND_URL on Render and redeploy the API. This lets the browser call the API.
+5. After the first deploy, copied the Vercel address into FRONTEND_URL on Render. Render redeployed the API. This lets the browser call the API.
 
 ## 4. Checks after deploying
 
-- Opened the Vercel address and sign in as the demo nurse.
+- Opened the Vercel address and signed in as the demo nurse.
 - Today's schedule shows doses with states.
-- Record a dose. Try to record it again and read the 409 message.
-- Sign in as the admin. Open Missed dose alerts and Manage patients.
-- Refresh on a deep link such as /patients/1. The page must load, not show a 404.
+- Recorded a dose. Tried to record it again and read the 409 message.
+- Signed in as the admin. Opened Missed dose alerts and Manage patients.
+- Refreshed on a deep link such as /patients/1. The page loaded and did not show a 404.
 
 ## Issues and fixes
 
